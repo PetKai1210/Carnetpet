@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CarnetPet — Carnet Digital Câini & Pisici</title>
+  <style>
+    :root {
+      --bg: #f6f8f7;
+      --card: #ffffff;
+      --text: #182220;
+      --muted: #5d6e6a;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-soft: #e6f4f1;
+      --accent: #d97706;
+      --accent-soft: #fef3c7;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --border: #e2e8e6;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 84px;
+    }
+
+    .app-wrap {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .brand h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .brand p {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-soft {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-sm {
+      padding: 7px 11px;
+      font-size: 0.8rem;
+      border-radius: 10px;
+    }
+
+    .pet-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+    }
+
+    .pet-chip {
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .pet-chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .stat-box {
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .stat-val {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .alert-box {
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 8px;
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      font-size: 0.9rem;
+    }
+
+    .alert-box.danger {
+      background: var(--danger-soft);
+      border-left-color: var(--danger);
+    }
+
+    .item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .item-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .item-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+    }
+
+    .form-group {
+      margin-bottom: 10px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 0.92rem;
+      font-family: inherit;
+      background: #fff;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 6px;
+      z-index: 20;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: var(--primary-dark);
+      background: var(--primary-soft);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 40;
+    }
+
+    .modal-card {
+      background: #fff;
+      border-radius: 18px;
+      width: 100%;
+      max-width: 460px;
+      padding: 18px;
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+    <div class="topbar">
+      <div class="brand">
+        <h1>CarnetPet</h1>
+        <p>Vaccinuri, deparazitări, alergii &amp; tuns</p>
+      </div>
+      <button class="btn btn-soft btn-sm" onclick="openProModal()">Plan Gratuit · Pro</button>
+    </div>
+
+    <div class="pet-bar" id="petBar"></div>
+
+    <!-- TAB ACASA -->
+    <section id="tab-home">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title" id="petOverviewName">Profil animal</div>
+            <div class="item-sub" id="petOverviewMeta"></div>
+          </div>
+          <span class="badge" id="petSpeciesBadge">Câine</span>
+        </div>
+        <div class="grid-2">
+          <div class="stat-box">
+            <div class="stat-label">Greutate</div>
+            <div class="stat-val" id="petWeightVal">—</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Microcip</div>
+            <div class="stat-val" id="petChipVal">—</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Alerte &amp; programări apropiate</div>
+        </div>
+        <div id="alertsContainer"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Alergii &amp; cabinet veterinar</div>
+          <button class="btn btn-outline btn-sm" onclick="openHealthModal()">Editează</button>
+        </div>
+        <p id="allergiesText" style="font-size: 0.92rem; margin-bottom: 6px;"></p>
+        <p class="item-sub" id="vetContactText"></p>
+      </div>
+    </section>
+
+    <!-- TAB MEDICAL -->
+    <section id="tab-medical" class="hidden">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Vaccinuri &amp; rapeluri</div>
+          <button class="btn btn-primary btn-sm" onclick="openVaccineModal()">+ Adaugă</button>
+        </div>
+        <div id="vaccinesList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Deparazitări (interne &amp; externe)</div>
+          <button class="btn btn-primary btn-sm" onclick="openDewormModal()">+ Adaugă</button>
+        </div>
+        <div id="dewormList"></div>
+      </div>
+    </section>
+
+    <!-- TAB INGRIJIRE -->
+    <section id="tab-care" class="hidden">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Programări tuns &amp; îngrijire</div>
+          <button class="btn btn-primary btn-sm" onclick="openGroomModal()">+ Programează</button>
+        </div>
+        <div id="groomList"></div>
+      </div>
+    </section>
+
+    <!-- TAB PROFIL -->
+    <section id="tab-profile" class="hidden">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Gestionează animalele</div>
+          <button class="btn btn-primary btn-sm" onclick="openAddPetModal()">+ Animal nou</button>
+        </div>
+        <div id="petsManageList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="margin-bottom: 8px;">Rezumat pentru veterinar sau pensiune</div>
+        <p class="item-sub" style="margin-bottom: 10px;">Copiază un rezumat rapid cu datele, vaccinurile și alergiile animalului selectat.</p>
+        <button class="btn btn-soft btn-sm" onclick="copySummary()">Copiază rezumat text</button>
+        <p class="item-sub" id="copyStatus" style="margin-top: 8px;"></p>
+      </div>
+    </section>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">Acasă</button>
+    <button class="nav-btn" data-tab="medical" onclick="switchTab('medical')">Medical</button>
+    <button class="nav-btn" data-tab="care" onclick="switchTab('care')">Îngrijire</button>
+    <button class="nav-btn" data-tab="profile" onclick="switchTab('profile')">Animale</button>
+  </nav>
+
+  <!-- MODAL -->
+  <div class="modal-backdrop hidden" id="modalBackdrop">
+    <div class="modal-card">
+      <div class="card-header">
+        <div class="card-title" id="modalTitle">Detalii</div>
+        <button class="btn btn-outline btn-sm" onclick="closeModal()">Închide</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "carnetpet_v2_data";
+
+    const defaultData = {
+      activePetId: "pet-1",
+      pets: [
+        {
+          id: "pet-1",
+          name: "Kai",
+          species: "Câine",
+          breed: "Akita Inu",
+          birthDate: "2025-10-10",
+          weight: "29 kg",
+          microchip: "642098100123456",
+          allergies: "Sensibilitate la pui procesat; folosește șampon delicat",
+          vetContact: "Cabinet Veterinar Alba · 0740 000 000",
+          vaccines: [
+            { id: "v1", name: "Polivalent + Antirabic", date: "2026-03-15", nextDate: "2027-03-15" }
+          ],
+          dewormings: [
+            { id: "d1", kind: "Externă (pipetă/tabletă)", product: "Simparica / Bravecto", date: "2026-11-20", nextDate: "2026-12-20" },
+            { id: "d2", kind: "Internă", product: "Drontal Plus", date: "2026-10-01", nextDate: "2027-01-01" }
+          ],
+          groomings: [
+            { id: "g1", service: "Periaj blană de iarnă & unghii", date: "2026-12-22", notes: "Îi place să fie lăudat calm, fără grabă" }
+          ]
+        },
+        {
+          id: "pet-2",
+          name: "Milo",
+          species: "Pisică",
+          breed: "Europeană",
+          birthDate: "2024-05-04",
+          weight: "4.6 kg",
+          microchip: "642098100654321",
+          allergies: "Fără alergii cunoscute",
+          vetContact: "Cabinet Veterinar Alba · 0740 000 000",
+          vaccines: [
+            { id: "v2", name: "Polivalent felin (PCH)", date: "2026-05-10", nextDate: "2027-05-10" }
+          ],
+          dewormings: [
+            { id: "d3", kind: "Internă & externă", product: "Stronghold / Milbemax", date: "2026-10-15", nextDate: "2027-01-15" }
+          ],
+          groomings: []
+        }
+      ]
+    };
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultData);
+        const parsed = JSON.parse(raw);
+        if (!parsed.pets || !parsed.pets.length) return structuredClone(defaultData);
+        return parsed;
+      } catch {
+        return structuredClone(defaultData);
+      }
+    }
+
+    let state = loadData();
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function getActivePet() {
+      return state.pets.find(p => p.id === state.activePetId) || state.pets[0];
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll("section").forEach(s => s.classList.add("hidden"));
+      document.getElementById("tab-" + tabName).classList.remove("hidden");
+      document.querySelectorAll(".nav-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.tab === tabName);
+      });
+    }
+
+    function openModal(title, html) {
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalBody").innerHTML = html;
+      document.getElementById("modalBackdrop").classList.remove("hidden");
+    }
+
+    function closeModal() {
+      document.getElementById("modalBackdrop").classList.add("hidden");
+    }
+
+    function daysUntil(dateStr) {
+      if (!dateStr) return null;
+      const target = new Date(dateStr + "T00:00:00");
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      return Math.ceil((target - today) / (1000 * 60 * 60 * 24));
+    }
+
+    function renderAll() {
+      saveData();
+      const pet = getActivePet();
+
+      // Pet bar
+      const petBar = document.getElementById("petBar");
+      petBar.innerHTML = state.pets.map(p => `
+        <button class="pet-chip ${p.id === pet.id ? "active" : ""}" onclick="selectPet('${p.id}')">
+          ${escapeHtml(p.name)} (${escapeHtml(p.species)})
+        </button>
+      `).join("");
+
+      // Overview
+      document.getElementById("petOverviewName").textContent = pet.name;
+      document.getElementById("petOverviewMeta").textContent = `${pet.breed || "Rasă nespecificată"} · Născut: ${pet.birthDate || "—"}`;
+      document.getElementById("petSpeciesBadge").textContent = pet.species;
+      document.getElementById("petWeightVal").textContent = pet.weight || "—";
+      document.getElementById("petChipVal").textContent = pet.microchip || "—";
+      document.getElementById("allergiesText").textContent = "Alergii / observații: " + (pet.allergies || "Nicio alergie notată");
+      document.getElementById("vetContactText").textContent = "Veterinar: " + (pet.vetContact || "Neatribuit");
+
+      // Alerts
+      const alerts = [];
+      (pet.dewormings || []).forEach(d => {
+        const days = daysUntil(d.nextDate);
+        if (days !== null && days <= 14) {
+          alerts.push({
+            danger: days <= 3,
+            text: `Deparazitare (${d.kind}): ${days < 0 ? "întârziată cu " + Math.abs(days) + " zile" : "în " + days + " zile"} (${d.nextDate}) — Produs: ${d.product}`
+          });
+        }
+      });
+      (pet.vaccines || []).forEach(v => {
+        const days = daysUntil(v.nextDate);
+        if (days !== null && days <= 30) {
+          alerts.push({
+            danger: days <= 7,
+            text: `Rapel vaccin (${v.name}): ${days < 0 ? "depășit cu " + Math.abs(days) + " zile" : "în " + days + " zile"} (${v.nextDate})`
+          });
+        }
+      });
+      (pet.groomings || []).forEach(g => {
+        const days = daysUntil(g.date);
+        if (days !== null && days >= 0 && days <= 14) {
+          alerts.push({
+            danger: false,
+            text: `Programare îngrijire (${g.service}): ${days === 0 ? "astăzi" : "în " + days + " zile"} (${g.date})`
+          });
+        }
+      });
+
+      const alertsEl = document.getElementById("alertsContainer");
+      if (!alerts.length) {
+        alertsEl.innerHTML = `<p class="item-sub">Nicio alertă urgentă în următoarele zile. Poți adăuga date la secțiunile Medical sau Îngrijire.</p>`;
+      } else {
+        alertsEl.innerHTML = alerts.map(a => `
+          <div class="alert-box ${a.danger ? "danger" : ""}">${escapeHtml(a.text)}</div>
+        `).join("");
+      }
+
+      // Vaccines
+      const vacEl = document.getElementById("vaccinesList");
+      if (!pet.vaccines.length) {
+        vacEl.innerHTML = `<p class="item-sub">Niciun vaccin înregistrat încă.</p>`;
+      } else {
+        vacEl.innerHTML = pet.vaccines.map(v => `
+          <div class="item-row">
+            <div>
+              <strong>${escapeHtml(v.name)}</strong>
+              <div class="item-sub">Administrat: ${v.date || "—"} · Următorul rapel: <strong>${v.nextDate || "—"}</strong></div>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="deleteVaccine('${v.id}')">Șterge</button>
+          </div>
+        `).join("");
+      }
+
+      // Dewormings
+      const dewEl = document.getElementById("dewormList");
+      if (!pet.dewormings.length) {
+        dewEl.innerHTML = `<p class="item-sub">Nicio deparazitare înregistrată încă.</p>`;
+      } else {
+        dewEl.innerHTML = pet.dewormings.map(d => `
+          <div class="item-row">
+            <div>
+              <strong>${escapeHtml(d.kind)} — ${escapeHtml(d.product)}</strong>
+              <div class="item-sub">Ultima: ${d.date || "—"} · Următoarea: <strong>${d.nextDate || "—"}</strong></div>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="deleteDeworm('${d.id}')">Șterge</button>
+          </div>
+        `).join("");
+      }
+
+      // Groomings
+      const groomEl = document.getElementById("groomList");
+      if (!pet.groomings.length) {
+        groomEl.innerHTML = `<p class="item-sub">Nicio programare la tuns sau îngrijire.</p>`;
+      } else {
+        groomEl.innerHTML = pet.groomings.map(g => `
+          <div class="item-row">
+            <div>
+              <strong>${escapeHtml(g.service)}</strong>
+              <div class="item-sub">Data: ${g.date || "—"}${g.notes ? " · " + escapeHtml(g.notes) : ""}</div>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="deleteGroom('${g.id}')">Șterge</button>
+          </div>
+        `).join("");
+      }
+
+      // Pets manage
+      const manageEl = document.getElementById("petsManageList");
+      manageEl.innerHTML = state.pets.map(p => `
+        <div class="item-row">
+          <div>
+            <strong>${escapeHtml(p.name)}</strong>
+            <div class="item-sub">${escapeHtml(p.species)} · ${escapeHtml(p.breed || "—")}</div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-soft btn-sm" onclick="selectPet('${p.id}'); switchTab('home');">Selectează</button>
+            ${state.pets.length > 1 ? `<button class="btn btn-outline btn-sm" onclick="deletePet('${p.id}')">Șterge</button>` : ""}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function selectPet(id) {
+      state.activePetId = id;
+      renderAll();
+    }
+
+    function openAddPetModal() {
+      openModal("Adaugă animal nou", `
+        <form onsubmit="submitAddPet(event)">
+          <div class="form-group"><label>Nume</label><input name="name" required placeholder="ex: Rex" /></div>
+          <div class="form-group">
+            <label>Specie</label>
+            <select name="species"><option>Câine</option><option>Pisică</option></select>
+          </div>
+          <div class="form-group"><label>Rasă</label><input name="breed" placeholder="ex: Metis / British Shorthair" /></div>
+          <div class="form-group"><label>Greutate</label><input name="weight" placeholder="ex: 12 kg" /></div>
+          <div class="form-group"><label>Microcip</label><input name="microchip" placeholder="Opțional" /></div>
+          <button class="btn btn-primary" style="width:100%;" type="submit">Salvează animalul</button>
+        </form>
+      `);
+    }
+
+    function submitAddPet(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const newPet = {
+        id: "pet-" + Date.now(),
+        name: fd.get("name").trim(),
+        species: fd.get("species"),
+        breed: fd.get("breed").trim(),
+        birthDate: "",
+        weight: fd.get("weight").trim(),
+        microchip: fd.get("microchip").trim(),
+        allergies: "",
+        vetContact: "",
+        vaccines: [],
+        dewormings: [],
+        groomings: []
+      };
+      state.pets.push(newPet);
+      state.activePetId = newPet.id;
+      closeModal();
+      renderAll();
+    }
+
+    function deletePet(id) {
+      if (state.pets.length <= 1) return;
+      state.pets = state.pets.filter(p => p.id !== id);
+      if (state.activePetId === id) state.activePetId = state.pets[0].id;
+      renderAll();
+    }
+
+    function openHealthModal() {
+      const pet = getActivePet();
+      openModal("Alergii & cabinet veterinar", `
+        <form onsubmit="submitHealth(event)">
+          <div class="form-group"><label>Alergii / sensibilități</label><textarea name="allergies" rows="3">${escapeHtml(pet.allergies || "")}</textarea></div>
+          <div class="form-group"><label>Contact cabinet veterinar</label><input name="vetContact" value="${escapeHtml(pet.vetContact || "")}" /></div>
+          <button class="btn btn-primary" style="width:100%;" type="submit">Salvează</button>
+        </form>
+      `);
+    }
+
+    function submitHealth(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const pet = getActivePet();
+      pet.allergies = fd.get("allergies").trim();
+      pet.vetContact = fd.get("vetContact").trim();
+      closeModal();
+      renderAll();
+    }
+
+    function openVaccineModal() {
+      openModal("Adaugă vaccin", `
+        <form onsubmit="submitVaccine(event)">
+          <div class="form-group"><label>Tip vaccin</label><input name="name" required placeholder="ex: Polivalent / Antirabic" /></div>
+          <div class="form-group"><label>Data administrării</label><input type="date" name="date" required /></div>
+          <div class="form-group"><label>Data următorului rapel</label><input type="date" name="nextDate" required /></div>
+          <button class="btn btn-primary" style="width:100%;" type="submit">Adaugă vaccin</button>
+        </form>
+      `);
+    }
+
+    function submitVaccine(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      getActivePet().vaccines.unshift({
+        id: "v-" + Date.now(),
+        name: fd.get("name").trim(),
+        date: fd.get("date"),
+        nextDate: fd.get("nextDate")
+      });
+      closeModal();
+      renderAll();
+    }
+
+    function deleteVaccine(id) {
+      const pet = getActivePet();
+      pet.vaccines = pet.vaccines.filter(x => x.id !== id);
+      renderAll();
+    }
+
+    function openDewormModal() {
+      openModal("Adaugă deparazitare", `
+        <form onsubmit="submitDeworm(event)">
+          <div class="form-group">
+            <label>Tip</label>
+            <select name="kind">
+              <option>Externă (pipetă/tabletă)</option>
+              <option>Internă</option>
+              <option>Internă &amp; externă</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Produs folosit</label><input name="product" required placeholder="ex: Bravecto / Milbemax" /></div>
+          <div class="form-group"><label>Data administrării</label><input type="date" name="date" required /></div>
+          <div class="form-group"><label>Data următoarei deparazitări</label><input type="date" name="nextDate" required /></div>
+          <button class="btn btn-primary" style="width:100%;" type="submit">Adaugă deparazitare</button>
+        </form>
+      `);
+    }
+
+    function submitDeworm(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      getActivePet().dewormings.unshift({
+        id: "d-" + Date.now(),
+        kind: fd.get("kind"),
+        product: fd.get("product").trim(),
+        date: fd.get("date"),
+        nextDate: fd.get("nextDate")
+      });
+      closeModal();
+      renderAll();
+    }
+
+    function deleteDeworm(id) {
+      const pet = getActivePet();
+      pet.dewormings = pet.dewormings.filter(x => x.id !== id);
+      renderAll();
+    }
+
+    function openGroomModal() {
+      openModal("Programare tuns / îngrijire", `
+        <form onsubmit="submitGroom(event)">
+          <div class="form-group"><label>Serviciu</label><input name="service" required placeholder="ex: Tuns igienic / Îmbăiat & periaj" /></div>
+          <div class="form-group"><label>Data</label><input type="date" name="date" required /></div>
+          <div class="form-group"><label>Notițe pentru salon</label><input name="notes" placeholder="ex: șampon sensibil, fără uscător puternic" /></div>
+          <button class="btn btn-primary" style="width:100%;" type="submit">Salvează programarea</button>
+        </form>
+      `);
+    }
+
+    function submitGroom(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      getActivePet().groomings.unshift({
+        id: "g-" + Date.now(),
+        service: fd.get("service").trim(),
+        date: fd.get("date"),
+        notes: fd.get("notes").trim()
+      });
+      closeModal();
+      renderAll();
+    }
+
+    function deleteGroom(id) {
+      const pet = getActivePet();
+      pet.groomings = pet.groomings.filter(x => x.id !== id);
+      renderAll();
+    }
+
+    function openProModal() {
+      openModal("Plan Gratuit vs. Pro", `
+        <p style="margin-bottom:10px;"><strong>Gratuit:</strong> evidență locală pe telefon pentru animale, vaccinuri, deparazitări, alergii și tuns.</p>
+        <p style="margin-bottom:14px;"><strong>Pro (viitor abonament):</strong> sincronizare în cloud pe mai multe dispozitive, mementouri automate și fișă PDF partajabilă.</p>
+        <button class="btn btn-primary" style="width:100%;" onclick="closeModal()">Am înțeles</button>
+      `);
+    }
+
+    function copySummary() {
+      const pet = getActivePet();
+      const lines = [
+        `CarnetPet — ${pet.name} (${pet.species}, ${pet.breed || "—"})`,
+        `Greutate: ${pet.weight || "—"} | Microcip: ${pet.microchip || "—"}`,
+        `Alergii: ${pet.allergies || "Nicio alergie notată"}`,
+        `Vaccinuri: ${(pet.vaccines || []).map(v => `${v.name} (rapel: ${v.nextDate || "—"})`).join("; ") || "—"}`,
+        `Deparazitări: ${(pet.dewormings || []).map(d => `${d.kind} - ${d.product} (urm: ${d.nextDate || "—"})`).join("; ") || "—"}`
+      ];
+      const text = lines.join("\n");
+      navigator.clipboard?.writeText(text).then(() => {
+        document.getElementById("copyStatus").textContent = "Rezumatul a fost copiat.";
+      }).catch(() => {
+        document.getElementById("copyStatus").textContent = "Selectează și copiază manual: " + text;
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
