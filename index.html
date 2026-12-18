@@ -834,5 +834,117 @@
 
     renderAll();
   </script>
+<script>
+(() => {
+  const ALERT_STORAGE_KEY = "carnetpet_alerts_v1";
+
+  function collectRecordsFromPet(pet) {
+    if (!pet) return [];
+    const list = [];
+    const name = pet.name || "Kai";
+    const petId = pet.id || "pet_active";
+
+    (pet.vaccines || []).forEach((v, idx) => {
+      const due = v.nextDate || v.due_at || v.date;
+      if (due) {
+        list.push({
+          id: v.id || `vac_${idx}`,
+          pet_id: petId,
+          pet_name: name,
+          category: "vaccine",
+          title: `Rapel vaccin: ${v.name || v.title || "Vaccin"}`,
+          due_at: due,
+          offsets_hours: [168, 24, 0]
+        });
+      }
+    });
+
+    (pet.dewormings || []).forEach((d, idx) => {
+      const due = d.nextDate || d.due_at || d.date;
+      if (due) {
+        list.push({
+          id: d.id || `dew_${idx}`,
+          pet_id: petId,
+          pet_name: name,
+          category: "deworming",
+          title: `Deparazitare: ${d.name || d.title || "Tratament"}`,
+          due_at: due,
+          offsets_hours: [72, 24, 0]
+        });
+      }
+    });
+
+    return list;
+  }
+
+  window.CarnetPetAlerts = {
+    getDue(records = [], now = new Date()) {
+      const saved = JSON.parse(localStorage.getItem(ALERT_STORAGE_KEY) || "{}");
+      return records
+        .map((r) => ({ ...r, ...(saved[`alert_${r.id}`] || {}) }))
+        .filter((a) => a.due_at && a.status !== "done")
+        .filter((a) => {
+          const target = a.snoozed_until ? new Date(a.snoozed_until) : new Date(a.due_at);
+          if (Number.isNaN(target.getTime())) return false;
+          const offsets = a.offsets_hours || [24, 0];
+          const firstAlert = new Date(target.getTime() - Math.max(...offsets) * 3600 * 1000);
+          return now >= firstAlert;
+        });
+    },
+
+    setAction(alertKey, action) {
+      const saved = JSON.parse(localStorage.getItem(ALERT_STORAGE_KEY) || "{}");
+      if (action === "mark_done") saved[alertKey] = { status: "done", snoozed_until: null };
+      if (action === "snooze_1d") {
+        saved[alertKey] = {
+          status: "snoozed",
+          snoozed_until: new Date(Date.now() + 24 * 3600 * 1000).toISOString()
+        };
+      }
+      localStorage.setItem(ALERT_STORAGE_KEY, JSON.stringify(saved));
+    },
+
+    renderBanner(containerId = "carnetpet-alerts-banner") {
+      if (typeof getActivePet !== "function") return;
+      const pet = getActivePet();
+      const records = collectRecordsFromPet(pet);
+      const due = this.getDue(records);
+
+      let el = document.getElementById(containerId);
+      if (!el) {
+        el = document.createElement("div");
+        el.id = containerId;
+        el.style.cssText = "margin:12px;padding:12px;border-radius:16px;background:#fef3c7;border:1px solid #d97706;color:#182220;";
+        document.body.prepend(el);
+      }
+      if (!due.length) {
+        el.innerHTML = "";
+        el.style.display = "none";
+        return;
+      }
+      el.style.display = "block";
+      const esc = typeof escapeHtml === "function" ? escapeHtml : (s) => String(s);
+      el.innerHTML = `<strong>Alerte active (${due.length})</strong>` + due.map((a) => {
+        const key = `alert_${a.id}`;
+        return `
+          <div style="margin-top:8px;display:flex;justify-content:space-between;gap:8px;align-items:center;">
+            <span>${esc(a.title)}</span>
+            <span style="display:flex;gap:6px;">
+              <button type="button" onclick="CarnetPetAlerts.setAction('${key}','mark_done');CarnetPetAlerts.renderBanner();">Făcut</button>
+              <button type="button" onclick="CarnetPetAlerts.setAction('${key}','snooze_1d');CarnetPetAlerts.renderBanner();">+1 zi</button>
+            </span>
+          </div>
+        `;
+      }).join("");
+    }
+  };
+
+    if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => window.CarnetPetAlerts.renderBanner());
+  } else {
+    window.CarnetPetAlerts.renderBanner();
+  }
+})();
+</script>
 </body>
 </html>
